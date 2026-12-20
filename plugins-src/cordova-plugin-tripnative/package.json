@@ -1,0 +1,8 @@
+{
+  "name": "cordova-plugin-tripnative",
+  "version": "1.0.0",
+  "description": "Background GPS, foreground service notification, widget and TTS for Trip & Fuel",
+  "cordova": { "id": "cordova-plugin-tripnative", "platforms": ["android"] },
+  "keywords": ["ecosystem:cordova", "cordova-android"],
+  "license": "MIT"
+}

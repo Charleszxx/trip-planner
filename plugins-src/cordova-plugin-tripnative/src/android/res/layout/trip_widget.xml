@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:padding="12dp"
+    android:background="@drawable/trip_widget_bg">
+
+    <TextView
+        android:id="@+id/w_fuel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Fuel --"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/w_range"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Range --"
+        android:textColor="#D0D5DD"
+        android:textSize="14sp"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/w_left"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Open Trip &amp; Fuel"
+        android:textColor="#D0D5DD"
+        android:textSize="14sp"
+        android:maxLines="1" />
+</LinearLayout>

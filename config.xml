@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.tripfuel.planner" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Trip &amp; Fuel</name>
+    <description>Trip and fuel planner with navigation</description>
+    <content src="index.html" />
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <preference name="KeepRunning" value="true" />
+    <preference name="Orientation" value="default" />
+    <preference name="BackgroundColor" value="0xffe5e3df" />
+    <preference name="android-minSdkVersion" value="26" />
+    <platform name="android">
+        <preference name="AndroidWindowSplashScreenBackground" value="#e5e3df" />
+    </platform>
+</widget>
