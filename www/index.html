@@ -132,7 +132,7 @@ html,body{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:
  <p><small>Estimates for the Wigo 1.0 G CVT. Check your real km/L at the pump. While driving, your fuel level is tracked from the distance you travel.</small></p>
  <h4>Fuel by distance</h4><table id="tbl"></table>
  <button id="dl"><i data-i="download"></i> Save this map area offline</button>
- <p style="margin:14px 0 0"><small>Build 8 (Android 8 Lite)</small></p>
+ <p style="margin:14px 0 0"><small>Build 9 (Android 8 Lite)</small></p>
 </aside>
 <script>
 const $=id=>document.getElementById(id);
@@ -202,7 +202,7 @@ function toast(m,ms=3500){const t=$('toast');clearTimeout(tT);if(!m){t.style.dis
 $('toast').onclick=()=>toast('');
 
 /* ---------- route model ---------- */
-function mkR(line,km,min,steps){const cum=[0];let t=0;for(let i=1;i<line.length;i++){t+=hav(line[i-1],line[i]);cum.push(t)}const sc=t?km/t:1;return{line,cum:cum.map(v=>v*sc),km,min,steps}}
+function mkR(line,km,min,steps){const cum=[0];let t=0;for(let i=1;i<line.length;i++){t+=hav(line[i-1],line[i]);cum.push(t)}const sc=t&&km?km/t:1;return{line,cum:cum.map(v=>v*sc),km,min,steps}}
 function mk(o){const steps=[];let acc=0;o.legs.forEach(l=>l.steps.forEach(s=>{steps.push({d:acc/1000,type:s.maneuver.type,mod:s.maneuver.modifier||'',name:s.name||''});acc+=s.distance}));const r=mkR(o.geometry.coordinates.map(([lng,lat])=>({lat,lng})),o.distance/1000,o.duration/60,steps);
  r.steps=r.steps.filter((s,i)=>!(s.type==='arrive'&&i<r.steps.length-1));
  try{const f=[];o.legs.forEach(l=>l.steps.forEach(s=>{if(s.mode==='ferry'&&s.geometry&&s.geometry.coordinates.length>1)f.push(s)}));
