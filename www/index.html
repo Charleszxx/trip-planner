@@ -132,7 +132,7 @@ html,body{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:
  <p><small>Estimates for the Wigo 1.0 G CVT. Check your real km/L at the pump. While driving, your fuel level is tracked from the distance you travel.</small></p>
  <h4>Fuel by distance</h4><table id="tbl"></table>
  <button id="dl"><i data-i="download"></i> Save this map area offline</button>
- <p style="margin:14px 0 0"><small>Build 9 (Android 8 Lite)</small></p>
+ <p style="margin:14px 0 0"><small>Build 11 (Android 8 Lite)</small></p>
 </aside>
 <script>
 const $=id=>document.getElementById(id);
@@ -347,6 +347,8 @@ function track(){const r=cur();if(!r)return;const q=nearest(r,me);nav.idx=q.i;na
 async function reroute(){nav.rr=true;nav.lastRr=Date.now();toast('Off route. Finding a new route from where you are…',60000);
  const r=cur(),prog=nav.prog;vias=vias.filter(v=>nearest(r,v).km>prog);A={lat:me.lat,lng:me.lng,me:true};setPts();saveTrip();rt={key:'',sel:0,routes:[]};
  await getRoutes();nav.rr=false;nav.off=0;nav.idx=0;nav.prog=0;if(rt.key&&cur())track();renderNav()}
+/* backup: redraw even if the phone stops animation frames */
+setInterval(()=>{if(!nav.on||performance.now()-lastT<400)return;cancelAnimationFrame(raf);try{anim(performance.now())}catch(e){toast('Map error: '+e.message,5000)}},250);
 function anim(t){
  if(!nav.on)return;
  const dt=Math.min(.1,(t-(lastT||t))/1000);lastT=t;
@@ -357,7 +359,7 @@ function anim(t){
   const k=1-Math.exp(-dt/(nav.simMul>1?.1:.25));dp.lat+=(tl-dp.lat)*k;dp.lng+=(tn-dp.lng)*k;view.lat=dp.lat;view.lng=dp.lng}
  rot=nav.headUp?-hd*rad:0;
  const sig=view.lat.toFixed(5)+','+view.lng.toFixed(5)+','+rot.toFixed(3)+','+hd.toFixed(1)+','+view.z;
- if(sig!==lastDrawSig){lastDrawSig=sig;try{draw()}catch(e){console.error('draw failed',e)}}
+ if(sig!==lastDrawSig){lastDrawSig=sig;try{draw()}catch(e){toast('Map error: '+e.message,5000)}}
  $('needle').style.transform='rotate('+rot+'rad)';
  const fs='Facing '+dir8(hd)+' '+Math.round(hd)+'°';if(fs!==faceS){faceS=fs;$('face').textContent=fs}
  raf=requestAnimationFrame(anim)}
@@ -434,12 +436,13 @@ function renderNav(){
 async function startNav(){
  if(!me){toast('Waiting for your location… allow it in the browser, or press Simulate after starting.');return}
  const r=cur();if(!r)return;
+ if(r.est&&navigator.onLine)getRoutes();
  nav={...nav,on:true,fuel0:car().lNow,trip:0,used:0,off:0,rr:false,idx:0,prog:0,done:false,headUp:true,lastRr:0};
  autoFit=false;document.body.classList.add('nav');$('drawer').classList.remove('open');$('sheet').classList.remove('min');
  startCompass();const q=nearest(r,me);nav.prog=q.km;nav.idx=q.i;
  hdT=hd=(me.spd>1.5&&compass==null?hdT:brg(atKm(r,q.km),atKm(r,Math.min(r.km,q.km+.08))));
  view={lat:me.lat,lng:me.lng,z:17};dp={lat:me.lat,lng:me.lng};lastT=0;lastDrawSig='';
- try{if(navigator.wakeLock)nav.wl=await navigator.wakeLock.request('screen')}catch(e){}
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>nav.wl=l).catch(()=>{})}catch(e){}
  renderNav();calcNA();draw();cancelAnimationFrame(raf);raf=requestAnimationFrame(anim)}
 function endNav(){const c=car(),pct=Math.round(fuelNow()/c.tank*100);S.now=pct;$('now').value=pct;try{localStorage.setItem('tp-car',JSON.stringify(S))}catch(e){}
  clearInterval(nav.simT);cancelAnimationFrame(raf);try{nav.wl&&nav.wl.release()}catch(e){}
@@ -557,7 +560,7 @@ addEventListener('online',()=>{if(nav.on)autoDl()});
 (()=>{
 let wasOff=!navigator.onLine;
 function goOffline(){wasOff=true;toast('📡 Offline. Switching to offline map mode (saved maps only).',5000)}
-function goOnline(){if(!wasOff)return;wasOff=false;tfail.clear();toast('✓ Back online. Map updates resumed.',4000)}
+function goOnline(){if(!wasOff)return;wasOff=false;tfail.clear();if(dest)getRoutes();toast('✓ Back online. Map updates resumed.',4000)}
 addEventListener('offline',goOffline);addEventListener('online',goOnline);
 if(!navigator.onLine)setTimeout(goOffline,800);
 })();
