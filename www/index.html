@@ -136,7 +136,7 @@ html,body{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:
 </aside>
 <script>
 const $=id=>document.getElementById(id);
-const IS_OLD_ANDROID=/Android\s+[4-9]\b/i.test(navigator.userAgent);
+const IS_OLD_ANDROID=/Android/i.test(navigator.userAgent)&&(/Android\s+[4-9]\b/i.test(navigator.userAgent)||navigator.deviceMemory<=2);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f1=n=>n.toLocaleString('en',{maximumFractionDigits:1}),peso=n=>'₱'+n.toLocaleString('en',{maximumFractionDigits:0});
 const fm=m=>m>=60?Math.floor(m/60)+' h '+Math.round(m%60)+' min':Math.max(1,Math.round(m))+' min';
@@ -765,6 +765,49 @@ reroute=async function(){
  if(!rt.routes.length){rt=old.rt;A=old.A;vias=old.vias;setPts();saveTrip();renderNav();toast('No internet. Keeping your current route.')}};
 addEventListener('online',()=>{tfail.clear();low.clear();lastDrawSig='';draw()});
 lastDrawSig='';draw();
+})();
+</script>
+
+<script>
+(()=>{
+const lite=IS_OLD_ANDROID;
+
+/* 1. Don't wipe the canvas (black) unless its size really changed */
+const baseResize=resize;
+removeEventListener('resize',baseResize);
+resize=function(){
+ const d=lite?1:Math.min(1.5,devicePixelRatio||1);
+ const w=Math.round((cv.clientWidth||innerWidth)*d),h=Math.round((cv.clientHeight||innerHeight)*d);
+ if(W&&cv.width===w&&cv.height===h)return;
+ baseResize()};
+addEventListener('resize',()=>resize());
+
+/* 2. Keep only recent map tiles in memory */
+const MAX=lite?64:250;
+const baseTile=tile;
+tile=function(z,x,y){
+ const im=baseTile(z,x,y),k=z+'/'+wrap(x,z)+'/'+y,v=mem.get(k);
+ if(v){mem.delete(k);mem.set(k,v)}
+ return im};
+setInterval(()=>{
+ while(mem.size>MAX){const[k,im]=mem.entries().next().value;URL.revokeObjectURL(im.src);mem.delete(k)}},2000);
+
+/* 3. Redraw after the screen turns off or you switch apps */
+const repaint=()=>{if(!document.hidden){lastDrawSig='';draw()}};
+document.addEventListener('visibilitychange',repaint);
+addEventListener('pageshow',repaint);
+addEventListener('focus',repaint);
+
+/* 4. Lighter drawing on weak phones */
+if(lite){
+ const baseAnim=anim;
+ anim=function(t){
+  if(t-lastT<60){raf=requestAnimationFrame(anim);return}
+  baseAnim(t)};
+ const s=document.createElement('style');
+ s.textContent='#map{will-change:auto}.card,#fabs button,#toast{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}*{transition:none!important;animation:none!important}';
+ document.head.appendChild(s);
+}
 })();
 </script>
 
