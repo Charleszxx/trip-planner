@@ -1,38 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/w_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:padding="12dp"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical" android:padding="12dp"
     android:background="@drawable/trip_widget_bg">
 
-    <TextView
-        android:id="@+id/w_fuel"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Fuel --"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:maxLines="1" />
+  <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+      android:orientation="vertical" android:gravity="center_horizontal">
+    <ImageView android:id="@+id/w_ring" android:layout_width="84dp" android:layout_height="84dp"
+        android:contentDescription="Fuel level" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Fuel" android:textSize="12sp" android:textColor="#FF98A2B3" />
+  </LinearLayout>
 
-    <TextView
-        android:id="@+id/w_range"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Range --"
-        android:textColor="#D0D5DD"
-        android:textSize="14sp"
-        android:maxLines="1" />
-
-    <TextView
-        android:id="@+id/w_left"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Open Trip &amp; Fuel"
-        android:textColor="#D0D5DD"
-        android:textSize="14sp"
-        android:maxLines="1" />
+  <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+      android:orientation="vertical" android:paddingLeft="14dp">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Fuel Left" android:textSize="11sp" android:textColor="#FF98A2B3" />
+    <TextView android:id="@+id/w_fuel" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="--" android:textSize="18sp" android:textColor="#FFFFFFFF" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="KM Left" android:textSize="11sp" android:textColor="#FF98A2B3" />
+    <TextView android:id="@+id/w_range" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="--" android:textSize="18sp" android:textColor="#FFFFFFFF" />
+    <TextView android:id="@+id/w_left" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Open Trip &amp; Fuel" android:textSize="11sp" android:textColor="#FF98A2B3" />
+  </LinearLayout>
 </LinearLayout>

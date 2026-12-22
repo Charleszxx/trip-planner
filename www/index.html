@@ -716,5 +716,54 @@ document.addEventListener('focusout',()=>setTimeout(()=>{lock();resize()},100));
 new ResizeObserver(()=>resize()).observe(cv);resize();
 })();
 </script>
+
+<script>
+(()=>{
+const low=new Map();let net=0,rd=0;
+const redraw=()=>{if(!rd)rd=setTimeout(()=>{rd=0;lastDrawSig='';if(!nav.on)draw()},80)};
+function load(z,x,y,k){
+ if(pend.has(k)||pend.size>=12||tfail.get(k)>Date.now())return;
+ pend.add(k);
+ (async()=>{
+  let b=null;try{b=await idbGet(k)}catch(e){}
+  if(!b&&navigator.onLine){
+   if(net>=(IS_OLD_ANDROID?4:6)){pend.delete(k);return}
+   net++;const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);
+   try{const r=await fetch(`https://tile.openstreetmap.org/${k}.png`,{signal:c.signal});if(r.ok){b=await r.blob();idbPut(k,b)}}catch(e){}
+   clearTimeout(to);net--}
+  const fail=()=>{pend.delete(k);tfail.set(k,Date.now()+(navigator.onLine?15000:60000));redraw()};
+  if(!b){fail();return}
+  const im=new Image();im.onload=()=>{mem.set(k,im);pend.delete(k);redraw()};im.onerror=fail;im.src=URL.createObjectURL(b)})()}
+/* if a tile is missing, enlarge a saved lower-zoom tile instead */
+tile=function(z,x,y){
+ const wx=wrap(x,z),k=z+'/'+wx+'/'+y;
+ if(mem.has(k))return mem.get(k);
+ load(z,wx,y,k);
+ if(navigator.onLine&&!tfail.has(k))return null;
+ if(low.has(k))return low.get(k);
+ for(let u=1;u<=6&&z-u>=0;u++){
+  const s=2**u,px=Math.floor(wx/s),py=Math.floor(y/s),pk=(z-u)+'/'+px+'/'+py,p=mem.get(pk);
+  if(!p){load(z-u,px,py,pk);continue}
+  const c=document.createElement('canvas');c.width=c.height=256;
+  c.getContext('2d').drawImage(p,(wx%s)*256/s,(y%s)*256/s,256/s,256/s,0,0,256,256);
+  if(low.size>80)low.clear();
+  low.set(k,c);return c}
+ return null};
+/* keep listening for GPS even if the first fix times out */
+if(wid==null&&navigator.geolocation)wid=navigator.geolocation.watchPosition(p=>{
+ const c=p.coords;onPos({lat:c.latitude,lng:c.longitude,acc:c.accuracy,spd:c.speed,hd:c.heading});
+ locFail=false;
+ if(!A&&!nav.on){view={lat:me.lat,lng:me.lng,z:Math.max(view.z,14)};setStart()}
+},e=>{if(e.code===1){navigator.geolocation.clearWatch(wid);wid=null}},{enableHighAccuracy:true,maximumAge:5000});
+/* keep the old route if rerouting fails */
+const base=reroute;
+reroute=async function(){
+ const old={rt,A,vias};await base();
+ if(!rt.routes.length){rt=old.rt;A=old.A;vias=old.vias;setPts();saveTrip();renderNav();toast('No internet. Keeping your current route.')}};
+addEventListener('online',()=>{tfail.clear();low.clear();lastDrawSig='';draw()});
+lastDrawSig='';draw();
+})();
+</script>
+
 </body>
 </html>
